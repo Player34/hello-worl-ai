@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hello, world!</title>
+    <style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;font:16px/1.5 -apple-system,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#0f172a;color:#e2e8f0}h1{font-size:40px;margin:0;text-align:center}small{display:block;text-align:center;color:#94a3b8;margin-top:12px}.container{padding:24px;max-width:720px;width:100%;box-sizing:border-box;text-align:center;position:relative;z-index:1}.cta{margin-top:20px;padding:12px 20px;border-radius:10px;border:0;background:#22c55e;color:#0b1429;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(34,197,94,.3);transition:transform .08s ease,box-shadow .2s ease}.cta:active{transform:translateY(1px)}.cta:focus-visible{outline:2px solid #a7f3d0;outline-offset:2px}.sub{color:#a1a1aa;margin-top:8px}.fireworks-canvas{position:fixed;inset:0;pointer-events:none;z-index:0}</style>
+  </head>
+  <body>
+    <canvas class="fireworks-canvas" id="fw"></canvas>
+    <div class="container">
+      <h1>Hello, world!</h1>
+      <p class="sub">Нажмите кнопку ниже — будет маленький фейерверк.</p>
+      <button class="cta" id="helloBtn" aria-label="Say hello and launch fireworks">Hello</button>
+      <small>Файл: ~/Desktop/hello.html</small>
+    </div>
+    <script>(function(){const canvas=document.getElementById('fw');const ctx=canvas.getContext('2d');function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}resize();window.addEventListener('resize',resize,{passive:true});const GRAVITY=0.06;const FRICTION=0.985;let particles=[];let showUntil=0;let lastAutoSpawn=0;function now(){return performance.now()}function rand(min,max){return Math.random()*(max-min)+min}function hsl(h,s,l){return `hsl(${h} ${s}% ${l}%)`}function spawn(x,y){const count=rand(50,90)|0;const hue=rand(0,360);for(let i=0;i<count;i++){const angle=rand(0,Math.PI*2);const speed=rand(1.2,4.2);particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:rand(40,70)|0,age:0,color:hsl(hue+rand(-20,20),90,60)})}}function startShow(ms){showUntil=now()+ms}function step(t){ctx.fillStyle='rgba(15,23,42,0.35)';ctx.fillRect(0,0,canvas.width,canvas.height);const current=now();if(current<showUntil&&current-lastAutoSpawn>120){const rx=rand(canvas.width*0.1,canvas.width*0.9);const ry=rand(canvas.height*0.15,canvas.height*0.65);spawn(rx,ry);lastAutoSpawn=current}for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.age++;if(p.age>p.life){particles.splice(i,1);continue}p.vx*=FRICTION;p.vy=p.vy*FRICTION+GRAVITY;p.x+=p.vx;p.y+=p.vy;const alpha=1-p.age/p.life;ctx.globalAlpha=alpha;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(step)}requestAnimationFrame(step);function clickToPoint(e){const rect=canvas.getBoundingClientRect();const x=(e.clientX-rect.left);const y=(e.clientY-rect.top);spawn(x,y)}const btn=document.getElementById('helloBtn');btn.addEventListener('click',function(){startShow(3000)});canvas.addEventListener('click',clickToPoint);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){startShow(3000)}});})();</script>
+  </body>
+</html>
